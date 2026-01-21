@@ -1,0 +1,44 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Report {
+  id              String            @id @default(cuid())
+  project_title   String
+  contractor_name String
+  report_date     DateTime
+  reported_by     String?
+  created_at      DateTime          @default(now())
+  updated_at      DateTime          @updatedAt
+  findings        Finding[]
+  observations    GoodObservation[]
+}
+
+model Finding {
+  id           String    @id @default(cuid())
+  report_id    String
+  report       Report    @relation(fields: [report_id], references: [id])
+  item_no      Int
+  description  String
+  action_taken String
+  status       Status
+  due_date     DateTime?
+  image_url    String?
+}
+
+model GoodObservation {
+  id          String @id @default(cuid())
+  report_id   String
+  report      Report @relation(fields: [report_id], references: [id])
+  observation String
+}
+
+enum Status {
+  Open
+  Close
+}
